@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DondurmaBey | Yetkili Başvuru</title>
+    <style>
+        /* GENEL TASARIM */
+        body {
+            background: #000;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* ARKA PLAN EFEKTİ */
+        .bg-blur {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 20% 20%, #2e0000 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, #000a2e 0%, transparent 40%);
+            filter: blur(80px);
+            z-index: -1;
+        }
+
+        /* FORM KUTUSU (DİK VE BÜYÜK) */
+        .form-container {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 50px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            margin: 50px 0;
+        }
+
+        /* BAŞLIK (KIRMIZI-LACİVERT KARIŞIK) */
+        .form-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #ff0000, #0044ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.3));
+        }
+
+        /* SORU ALANLARI */
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #ccc;
+            font-size: 1.1rem;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: #ff0000;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.2);
+        }
+
+        textarea {
+            resize: none;
+            height: 100px;
+        }
+
+        /* BAŞVURUYU GÖNDER BUTONU */
+        .submit-btn {
+            width: 100%;
+            padding: 20px;
+            background: #000;
+            color: #fff;
+            border: 2px solid #ff0000;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+        }
+
+        .submit-btn:hover {
+            background: #ff0000;
+            box-shadow: 0 0 30px #ff0000;
+        }
+
+        /* UYARI MESAJI */
+        #status-msg {
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-blur"></div>
+
+    <div class="form-container">
+        <h1 class="form-title">DondurmaBey Yetkili Başvuru</h1>
+        
+        <form id="applicationForm">
+            <div class="input-group">
+                <label>1. Adın Ne?</label>
+                <input type="text" id="name" required placeholder="Cevabınızı buraya yazın...">
+            </div>
+
+            <div class="input-group">
+                <label>2. Kaç Yaşındasın?</label>
+                <input type="number" id="age" required placeholder="Örn: 15">
+            </div>
+
+            <div class="input-group">
+                <label>3. İki kişi yayında veya Discord'da kavga ediyor, ne yaparsın?</label>
+                <textarea id="q3" required placeholder="Cevabınızı buraya yazın..."></textarea>
+            </div>
+
+            <div class="input-group">
+                <label>4. Birisi Discord'da veya yayında herkesin ailesine küfür etti, ne yaparsın?</label>
+                <textarea id="q4" required placeholder="Cevabınızı buraya yazın..."></textarea>
+            </div>
+
+            <div class="input-group">
+                <label>5. Neden yetkili olmak istiyorsun?</label>
+                <textarea id="q5" required placeholder="Cevabınızı buraya yazın..."></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">Başvuruyu Gönder</button>
+            <p id="status-msg"></p>
+        </form>
+    </div>
+
+    <script>
+        const webhookURL = "https://discord.com/api/webhooks/1497278847396352090/sTERfwX7sgZO0xf5IlysEPiTGSQ2mohqajOB5B-fxpVMEC-rv2upQbawRsWEWZ8FiXSb"; // <-- Buraya kendi Webhook linkini yapıştır reis!
+
+        document.getElementById('applicationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value;
+            const age = document.getElementById('age').value;
+            const q3 = document.getElementById('q3').value;
+            const q4 = document.getElementById('q4').value;
+            const q5 = document.getElementById('q5').value;
+            const statusMsg = document.getElementById('status-msg');
+
+            // Boşluk kontrolü (Browser zaten yapıyor ama garanti olsun)
+            if(!name || !age || !q3 || !q4 || !q5) {
+                statusMsg.style.display = "block";
+                statusMsg.style.color = "#ff0000";
+                statusMsg.innerText = "Lütfen formların hepsini doldurun!";
+                return;
+            }
+
+            // Discord'a gidecek mesaj yapısı
+            const requestData = {
+                username: "DondurmaBey Başvuru Botu",
+                embeds: [{
+                    title: "Yeni Yetkili Başvurusu Geldi!",
+                    color: 16711680, // Kırmızı
+                    fields: [
+                        { name: "Adı", value: name, inline: true },
+                        { name: "Yaşı", value: age, inline: true },
+                        { name: "İki kişi yayında veya Discord'da kavga ediyor, ne yaparsın?", value: q3 },
+                        { name: "Biri Discordda küfür etti ne yaparsın", value: q4 },
+                        { name: "Neden Yetkili Olmak İstiyorsun?", value: q5 }
+                    ],
+                    footer: { text: "DondurmaBey Yönetim Sistemi" },
+                    timestamp: new Date()
+                }]
+            };
+
+            // Fetch ile Discord'a gönder
+            fetch(webhookURL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => {
+                if(response.ok) {
+                    statusMsg.style.display = "block";
+                    statusMsg.style.color = "#00ff00";
+                    statusMsg.innerText = "Başvurunuz başarıyla gönderildi!";
+                    document.getElementById('applicationForm').reset();
+                } else {
+                    throw new Error();
+                }
+            })
+            .catch(err => {
+                statusMsg.style.display = "block";
+                statusMsg.style.color = "#ff0000";
+                statusMsg.innerText = "Bir hata oluştu! Webhook URL'sini kontrol et.";
+            });
+        });
+    </script>
+</body>
+</html>
